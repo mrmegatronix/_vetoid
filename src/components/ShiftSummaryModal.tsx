@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { verifyAuditHashChain } from '../domain/auditHashChain';
 import { getEPassportNfcStatus } from '../domain/epassportNfc';
 import { buildShiftBackupCsv } from '../storage/shiftStore';
+import { buildStaffShiftSyncPayload } from '../storage/venueReportStore';
 import {
   ShiftBackupRecord,
   ShiftTally,
@@ -34,6 +35,8 @@ interface ShiftSummaryModalProps {
   onEndShiftAndBackup: () => Promise<ShiftBackupRecord>;
   onResetShift: () => void;
   onOpenTrespassRegister: () => void;
+  onOpenAdminSettings: () => void;
+  onOpenStaffSwitch: () => void;
   onPrintTestIds: () => void;
   onEnterStandby: () => void;
   onLockNow: () => void;
@@ -104,6 +107,8 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
   onEndShiftAndBackup,
   onResetShift,
   onOpenTrespassRegister,
+  onOpenAdminSettings,
+  onOpenStaffSwitch,
   onPrintTestIds,
   onEnterStandby,
   onLockNow,
@@ -121,6 +126,28 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
     setTimeout(() => setBackupNotice(''), 3500);
   };
 
+  const handleShareShiftSync = async () => {
+    const payload = buildStaffShiftSyncPayload(tally);
+    try {
+      if (
+        Platform.OS === 'web' &&
+        typeof navigator !== 'undefined' &&
+        navigator.clipboard
+      ) {
+        await navigator.clipboard.writeText(payload);
+        setBackupNotice('Shift sync data copied — send to Duty Manager to combine.');
+        setTimeout(() => setBackupNotice(''), 3500);
+        return;
+      }
+      await Share.share({
+        title: `VetoID Shift Sync (${tally.staffName || tally.staffRole})`,
+        message: payload,
+      });
+    } catch {
+      // Ignore cancel
+    }
+  };
+
   return (
     <Modal visible={visible} animationType="slide" transparent>
       <SafeAreaView style={styles.backdrop}>
@@ -134,8 +161,19 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
 
           <ScrollView contentContainerStyle={styles.scrollContent}>
             {/* Active Shift Timing & Staff Position */}
-            <Text style={styles.sectionLabel}>ACTIVE SHIFT &amp; STAFF POSITION</Text>
+            <Text style={styles.sectionLabel}>ACTIVE SHIFT, STAFF &amp; VENUE PAIRING</Text>
             <View style={styles.shiftMetaCard}>
+              <Text style={styles.shiftMetaLine}>
+                Staff: <Text style={styles.bold}>{tally.staffName || 'Unassigned'}</Text>
+                {'  •  '}
+                Venue:{' '}
+                <Text style={styles.accentBold}>
+                  {tally.venueName || settings.venueName || 'Unpaired'}
+                  {tally.venuePairingCode || settings.venuePairingCode
+                    ? ` (${tally.venuePairingCode || settings.venuePairingCode})`
+                    : ''}
+                </Text>
+              </Text>
               <Text style={styles.shiftMetaLine}>
                 Started: <Text style={styles.bold}>{formatNzShortTime(tally.shiftStartedAt)}</Text>
                 {'  •  '}
@@ -159,6 +197,18 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
                     </Pressable>
                   );
                 })}
+              </View>
+              <View style={styles.standbyActionsRow}>
+                <Pressable style={styles.standbyBtn} onPress={onOpenAdminSettings}>
+                  <Text style={styles.standbyBtnText} numberOfLines={1}>
+                    ADMIN SETTINGS &amp; REPORTS
+                  </Text>
+                </Pressable>
+                <Pressable style={styles.lockBtn} onPress={onOpenStaffSwitch}>
+                  <Text style={styles.lockBtnText} numberOfLines={1}>
+                    SWITCH STAFF / QR
+                  </Text>
+                </Pressable>
               </View>
             </View>
 
@@ -190,7 +240,7 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
               </Pressable>
             </View>
 
-            {/* End-of-Day Backup & Reset */}
+            {/* End-of-Day Backup, Venue Sync & Reset */}
             <View style={styles.standbyActionsRow}>
               <Pressable style={styles.backupBtn} onPress={handleEndOfDayBackup}>
                 <Text style={styles.backupBtnText} numberOfLines={1}>
@@ -203,6 +253,11 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
                 </Text>
               </Pressable>
             </View>
+            <Pressable style={styles.standbyBtn} onPress={handleShareShiftSync}>
+              <Text style={styles.standbyBtnText} numberOfLines={1}>
+                SYNC SHIFT DATA TO DUTY MANAGER
+              </Text>
+            </Pressable>
             {backupNotice ? <Text style={styles.backupNotice}>{backupNotice}</Text> : null}
 
             {/* Recent Anonymous CCTV Timestamp Log */}

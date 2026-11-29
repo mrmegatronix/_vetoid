@@ -24,6 +24,12 @@ const manifest = {
 };
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 
+// 2b. Write version.json for automatic web update check on launch
+fs.writeFileSync(
+  path.join(docsDir, 'version.json'),
+  JSON.stringify({ version: '2.1.0', updatedAt: new Date().toISOString() }, null, 2)
+);
+
 // 3. Preserve/write public Privacy Policy & Support pages required by Google Play & Apple App Store
 for (const page of ['privacy.html', 'support.html']) {
   const src = path.resolve(process.cwd(), page);

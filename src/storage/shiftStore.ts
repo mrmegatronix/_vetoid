@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ENV_STAFF_PIN } from '../config/env';
+import { ENV_OVERRIDE_PIN, ENV_STAFF_PIN } from '../config/env';
 import {
   computeAuditEventHash,
   GENESIS_HASH,
@@ -33,11 +33,17 @@ function formatNzTimestamp(date: Date = new Date()): string {
 }
 
 export function createEmptyShiftTally(
-  staffRole: StaffRole = DEFAULT_VENUE_SETTINGS.defaultStaffRole
+  staffRole: StaffRole = DEFAULT_VENUE_SETTINGS.defaultStaffRole,
+  staffName: string = '',
+  venueName: string = '',
+  venuePairingCode: string = ''
 ): ShiftTally {
   return {
     shiftStartedAt: new Date().toISOString(),
+    staffName,
     staffRole,
+    venueName,
+    venuePairingCode,
     totalScanned: 0,
     pass18Plus: 0,
     under18: 0,
@@ -76,6 +82,13 @@ export async function saveShiftTally(tally: ShiftTally): Promise<ShiftTally> {
     // Non-fatal
   }
   return tally;
+}
+
+export async function updateShiftProfile(
+  current: ShiftTally,
+  updates: Partial<Pick<ShiftTally, 'staffName' | 'staffRole' | 'venueName' | 'venuePairingCode'>>
+): Promise<ShiftTally> {
+  return saveShiftTally({ ...current, ...updates });
 }
 
 export async function updateShiftStaffRole(
@@ -171,9 +184,12 @@ export async function recordFaceMismatchRefusal(
 }
 
 export async function resetShiftTally(
-  staffRole: StaffRole = DEFAULT_VENUE_SETTINGS.defaultStaffRole
+  staffRole: StaffRole = DEFAULT_VENUE_SETTINGS.defaultStaffRole,
+  staffName: string = '',
+  venueName: string = '',
+  venuePairingCode: string = ''
 ): Promise<ShiftTally> {
-  const fresh = createEmptyShiftTally(staffRole);
+  const fresh = createEmptyShiftTally(staffRole, staffName, venueName, venuePairingCode);
   return saveShiftTally(fresh);
 }
 
@@ -211,8 +227,26 @@ export async function archiveShiftEndOfDay(
   } catch {
     // Non-fatal
   }
-  const freshShift = await resetShiftTally(current.staffRole);
+  const freshShift = await resetShiftTally(
+    current.staffRole,
+    current.staffName,
+    current.venueName,
+    current.venuePairingCode
+  );
   return { backup, backups, freshShift };
+}
+
+export async function importExternalShiftBackup(
+  record: ShiftBackupRecord
+): Promise<ShiftBackupRecord[]> {
+  const existing = await loadShiftBackups();
+  const backups = [record, ...existing].slice(0, 60);
+  try {
+    await AsyncStorage.setItem(BACKUPS_STORAGE_KEY, JSON.stringify(backups));
+  } catch {
+    // Non-fatal
+  }
+  return backups;
 }
 
 /**
@@ -246,14 +280,29 @@ export function buildShiftBackupCsv(record: ShiftBackupRecord): string {
 export async function loadVenueSettings(): Promise<VenueSettings> {
   try {
     const raw = await AsyncStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_VENUE_SETTINGS, staffPin: ENV_STAFF_PIN };
+    if (!raw) {
+      return {
+        ...DEFAULT_VENUE_SETTINGS,
+        staffPin: ENV_STAFF_PIN,
+        overridePin: ENV_OVERRIDE_PIN,
+      };
+    }
+    const parsed = JSON.parse(raw);
     return {
       ...DEFAULT_VENUE_SETTINGS,
-      ...JSON.parse(raw),
+      ...parsed,
       staffPin: ENV_STAFF_PIN,
+      overridePin:
+        typeof parsed.overridePin === 'string' && parsed.overridePin.length >= 4
+          ? parsed.overridePin
+          : ENV_OVERRIDE_PIN,
     };
   } catch {
-    return { ...DEFAULT_VENUE_SETTINGS, staffPin: ENV_STAFF_PIN };
+    return {
+      ...DEFAULT_VENUE_SETTINGS,
+      staffPin: ENV_STAFF_PIN,
+      overridePin: ENV_OVERRIDE_PIN,
+    };
   }
 }
 

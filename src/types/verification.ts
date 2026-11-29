@@ -1,4 +1,4 @@
-import { ENV_STAFF_PIN } from '../config/env';
+import { ENV_OVERRIDE_PIN, ENV_STAFF_PIN } from '../config/env';
 
 export type AcceptedDocType =
   | 'NZ_DRIVER_LICENCE'
@@ -74,7 +74,10 @@ export interface AnonymousScanEvent {
 export interface ShiftTally {
   shiftStartedAt: string;
   shiftEndedAt?: string;
+  staffName: string;
   staffRole: StaffRole;
+  venueName: string;
+  venuePairingCode: string;
   totalScanned: number;
   pass18Plus: number;
   under18: number;
@@ -95,6 +98,9 @@ export interface ShiftBackupRecord extends ShiftTally {
 
 export interface VenueSettings {
   staffPin: string;
+  overridePin: string;
+  venueName: string;
+  venuePairingCode: string;
   autoResetSeconds: number; // 0 = hold until manual tap
   showUnder25Cue: boolean;
   requireFaceConfirm: boolean;
@@ -109,6 +115,9 @@ export interface VenueSettings {
 
 export const DEFAULT_VENUE_SETTINGS: VenueSettings = {
   staffPin: ENV_STAFF_PIN,
+  overridePin: ENV_OVERRIDE_PIN,
+  venueName: '',
+  venuePairingCode: '',
   autoResetSeconds: 8,
   showUnder25Cue: true,
   requireFaceConfirm: false,

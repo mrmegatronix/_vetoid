@@ -20,6 +20,7 @@ import {
   adjustHeadcount,
   archiveShiftEndOfDay,
   createEmptyShiftTally,
+  importExternalShiftBackup,
   loadShiftBackups,
   loadShiftTally,
   loadVenueSettings,
@@ -27,6 +28,7 @@ import {
   recordFaceMismatchRefusal,
   resetShiftTally,
   saveVenueSettings,
+  updateShiftProfile,
   updateShiftStaffRole,
 } from '../storage/shiftStore';
 import {
@@ -46,6 +48,7 @@ import {
   VerificationResult,
 } from '../types/verification';
 import { triggerVerdictHaptics } from '../utils/haptics';
+import { checkAndApplyAutoUpdate } from '../utils/autoUpdater';
 import { recognizeTextFromNativeImage } from '../utils/nativeOcr';
 import { printTestIdsSheet } from '../utils/printTestIds';
 import {
@@ -53,12 +56,14 @@ import {
   playUnlockSound,
   playVerdictSound,
 } from '../utils/sounds';
+import { AdminSettingsModal } from './AdminSettingsModal';
 import { DeveloperModal } from './DeveloperModal';
 import { InfoModal } from './InfoModal';
 import { ManualDobModal } from './ManualDobModal';
 import { PinGateModal } from './PinGateModal';
 import { ShareQrModal } from './ShareQrModal';
 import { ShiftSummaryModal } from './ShiftSummaryModal';
+import { StaffOnboardingModal } from './StaffOnboardingModal';
 import { TrespassModal } from './TrespassModal';
 import { VerdictOverlay } from './VerdictOverlay';
 import {
@@ -79,6 +84,11 @@ export const ScannerScreen: React.FC = () => {
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [developerModalOpen, setDeveloperModalOpen] = useState(false);
   const [trespassModalOpen, setTrespassModalOpen] = useState(false);
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [overridePinModalOpen, setOverridePinModalOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [overrideAuthorized, setOverrideAuthorized] = useState(false);
+  const [updateBanner, setUpdateBanner] = useState('');
   const [isSessionUnlocked, setIsSessionUnlocked] = useState(false);
   const [standbyDimmed, setStandbyDimmed] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -96,10 +106,24 @@ export const ScannerScreen: React.FC = () => {
   const nativeCameraRef = useRef<React.ComponentRef<typeof CameraView> | null>(null);
 
   useEffect(() => {
-    loadShiftTally().then(setTally);
-    loadShiftBackups().then(setBackups);
-    loadTrespassRecords().then(setTrespassRecords);
-    loadVenueSettings().then(setSettings);
+    // 1. Check & apply automatic updates on launch
+    checkAndApplyAutoUpdate(setUpdateBanner);
+
+    // 2. Load local shift & venue state; prompt Staff Onboarding on launch if staffName not set
+    Promise.all([
+      loadShiftTally(),
+      loadShiftBackups(),
+      loadTrespassRecords(),
+      loadVenueSettings(),
+    ]).then(([loadedTally, loadedBackups, loadedTrespass, loadedSettings]) => {
+      setTally(loadedTally);
+      setBackups(loadedBackups);
+      setTrespassRecords(loadedTrespass);
+      setSettings(loadedSettings);
+      if (!loadedTally.staffName) {
+        setOnboardingOpen(true);
+      }
+    });
   }, []);
 
   // Live NZ clock with blinking colon + monotonic clock-drift guard
@@ -213,8 +237,64 @@ export const ScannerScreen: React.FC = () => {
   };
 
   const handleResetShift = async () => {
-    const fresh = await resetShiftTally(tally.staffRole);
+    const fresh = await resetShiftTally(
+      tally.staffRole,
+      tally.staffName,
+      tally.venueName,
+      tally.venuePairingCode
+    );
     setTally(fresh);
+  };
+
+  const handleOnboardingComplete = async (data: {
+    staffName: string;
+    staffRole: StaffRole;
+    venueName: string;
+    venuePairingCode: string;
+    minimumAge?: number;
+    venueCapacity?: number;
+  }) => {
+    setOnboardingOpen(false);
+    const updatedTally = await updateShiftProfile(tally, {
+      staffName: data.staffName,
+      staffRole: data.staffRole,
+      venueName: data.venueName || settings.venueName,
+      venuePairingCode: data.venuePairingCode || settings.venuePairingCode,
+    });
+    setTally(updatedTally);
+
+    const nextSettings: VenueSettings = {
+      ...settings,
+      defaultStaffRole: data.staffRole,
+      venueName: data.venueName || settings.venueName,
+      venuePairingCode: data.venuePairingCode || settings.venuePairingCode,
+      minimumAge: data.minimumAge ?? settings.minimumAge,
+      venueCapacity: data.venueCapacity ?? settings.venueCapacity,
+    };
+    await handleUpdateSettings(nextSettings);
+  };
+
+  const handleSaveVenueSetup = async (venueName: string, pairingCode: string) => {
+    const updatedTally = await updateShiftProfile(tally, {
+      venueName,
+      venuePairingCode: pairingCode,
+    });
+    setTally(updatedTally);
+    await handleUpdateSettings({
+      ...settings,
+      venueName,
+      venuePairingCode: pairingCode,
+    });
+  };
+
+  const handleOpenAdminSettings = () => {
+    setShiftModalOpen(false);
+    if (tally.staffRole === 'Duty Manager' || overrideAuthorized) {
+      setAdminModalOpen(true);
+    } else {
+      // Prompt for Duty Manager Device Override PIN on non-Duty Manager staff devices
+      setOverridePinModalOpen(true);
+    }
   };
 
   const handleChangeStaffRole = async (role: StaffRole) => {
@@ -253,10 +333,13 @@ export const ScannerScreen: React.FC = () => {
     }
   };
 
-  const handlePinUnlocked = async (keepUnlocked: boolean) => {
+  const handlePinUnlocked = async (keepUnlocked: boolean, usedOverride: boolean) => {
     playUnlockSound(settings.soundEffectsEnabled);
     setPinModalOpen(false);
     setIsSessionUnlocked(keepUnlocked);
+    if (usedOverride) {
+      setOverrideAuthorized(true);
+    }
     if (keepUnlocked !== settings.keepUnlockedStandby) {
       await handleUpdateSettings({ ...settings, keepUnlockedStandby: keepUnlocked });
     }
@@ -265,8 +348,10 @@ export const ScannerScreen: React.FC = () => {
 
   const handleLockSession = () => {
     setIsSessionUnlocked(false);
+    setOverrideAuthorized(false);
     setStandbyDimmed(false);
     setShiftModalOpen(false);
+    setAdminModalOpen(false);
   };
 
   const handleEnterStandby = () => {
@@ -438,6 +523,14 @@ export const ScannerScreen: React.FC = () => {
           </View>
         </View>
       </View>
+
+      {updateBanner ? (
+        <View style={styles.updateBanner}>
+          <Text style={styles.updateBannerText} numberOfLines={1}>
+            {updateBanner}
+          </Text>
+        </View>
+      ) : null}
 
       {clockTampered && (
         <View style={styles.clockWarnBanner}>
@@ -621,13 +714,31 @@ export const ScannerScreen: React.FC = () => {
         </SafeAreaView>
       </Modal>
 
-      {/* PIN Gate (pin-coded-access standard) */}
+      {/* Masked Staff PIN Gate (accepts Staff PIN or Duty Manager Override PIN) */}
       <PinGateModal
         visible={pinModalOpen}
         expectedPin={settings.staffPin}
+        overridePin={settings.overridePin}
         initialKeepUnlocked={settings.keepUnlockedStandby}
         onCancel={() => setPinModalOpen(false)}
         onSuccess={handlePinUnlocked}
+      />
+
+      {/* Duty Manager Device Override PIN Gate for Admin Settings */}
+      <PinGateModal
+        visible={overridePinModalOpen}
+        expectedPin={settings.overridePin}
+        initialKeepUnlocked={false}
+        showKeepUnlockedToggle={false}
+        title="DUTY MANAGER OVERRIDE PIN"
+        subtitle="Enter Device Override PIN to access Admin Settings & Venue Setup"
+        onCancel={() => setOverridePinModalOpen(false)}
+        onSuccess={() => {
+          playUnlockSound(settings.soundEffectsEnabled);
+          setOverridePinModalOpen(false);
+          setOverrideAuthorized(true);
+          setAdminModalOpen(true);
+        }}
       />
 
       {/* PIN-Gated Anonymous Shift Summary & Settings */}
@@ -646,12 +757,45 @@ export const ScannerScreen: React.FC = () => {
           setShiftModalOpen(false);
           setTrespassModalOpen(true);
         }}
+        onOpenAdminSettings={handleOpenAdminSettings}
+        onOpenStaffSwitch={() => {
+          setShiftModalOpen(false);
+          setOnboardingOpen(true);
+        }}
         onPrintTestIds={() => {
           printTestIdsSheet().catch(() => {});
         }}
         onEnterStandby={handleEnterStandby}
         onLockNow={handleLockSession}
         onClose={() => setShiftModalOpen(false)}
+      />
+
+      {/* Admin Settings Page (Duty Manager Venue Setup, Pairing QR, Override PIN, Combined Venue Report) */}
+      <AdminSettingsModal
+        visible={adminModalOpen}
+        tally={tally}
+        backups={backups}
+        settings={settings}
+        isDutyManagerAuthorized={
+          tally.staffRole === 'Duty Manager' || overrideAuthorized
+        }
+        onSaveVenueSetup={handleSaveVenueSetup}
+        onUpdateSettings={handleUpdateSettings}
+        onImportStaffShift={async (record) => {
+          const next = await importExternalShiftBackup(record);
+          setBackups(next);
+        }}
+        onClose={() => setAdminModalOpen(false)}
+      />
+
+      {/* Launch Staff Name, Position & Venue QR Pairing Onboarding */}
+      <StaffOnboardingModal
+        visible={onboardingOpen}
+        initialStaffName={tally.staffName}
+        initialStaffRole={tally.staffRole}
+        initialVenueName={tally.venueName || settings.venueName}
+        initialPairingCode={tally.venuePairingCode || settings.venuePairingCode}
+        onComplete={handleOnboardingComplete}
       />
 
       {/* PIN-Gated Trespassed / Banned Patron Register */}
@@ -869,6 +1013,18 @@ const styles = StyleSheet.create({
   zeroPiiTag: {
     color: '#00FF88',
     fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.6,
+  },
+  updateBanner: {
+    backgroundColor: '#0284C7',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+  },
+  updateBannerText: {
+    color: '#FFFFFF',
+    fontSize: 12,
     fontWeight: '900',
     letterSpacing: 0.6,
   },

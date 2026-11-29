@@ -14,22 +14,28 @@ import {
 interface PinGateModalProps {
   visible: boolean;
   expectedPin: string;
+  overridePin?: string;
   initialKeepUnlocked: boolean;
+  showKeepUnlockedToggle?: boolean;
   title?: string;
-  onSuccess: (keepUnlocked: boolean) => void;
+  subtitle?: string;
+  onSuccess: (keepUnlocked: boolean, usedOverride: boolean) => void;
   onCancel: () => void;
 }
 
 /**
- * Staff PIN gate implementing the pin-coded-access standard:
- * Segmented 48x56 cells matching expectedPin length, 10px gap, #00c4ff cyan focus/filled,
+ * Masked Staff / Override PIN gate implementing the pin-coded-access standard:
+ * Segmented 48x56 masked cells, 10px gap, #00c4ff cyan focus/filled,
  * #00ff88 Verified success state, #ff6b6b error + 500ms shake animation.
  */
 export const PinGateModal: React.FC<PinGateModalProps> = ({
   visible,
   expectedPin,
+  overridePin,
   initialKeepUnlocked,
+  showKeepUnlockedToggle = true,
   title = 'STAFF PIN ACCESS',
+  subtitle,
   onSuccess,
   onCancel,
 }) => {
@@ -67,11 +73,14 @@ export const PinGateModal: React.FC<PinGateModalProps> = ({
   };
 
   const validateCode = (code: string) => {
-    if (code === expectedPin) {
+    const matchedPrimary = code === expectedPin;
+    const matchedOverride = Boolean(overridePin && code === overridePin);
+
+    if (matchedPrimary || matchedOverride) {
       setStatus('success');
-      setStatusText('Verified');
+      setStatusText(matchedOverride && !matchedPrimary ? 'Override Verified' : 'Verified');
       setTimeout(() => {
-        onSuccess(keepUnlocked);
+        onSuccess(keepUnlocked, matchedOverride && !matchedPrimary);
       }, 380);
     } else {
       setStatus('error');
@@ -147,7 +156,9 @@ export const PinGateModal: React.FC<PinGateModalProps> = ({
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.hint}>Enter {pinLength}-digit venue PIN</Text>
+          <Text style={styles.hint}>
+            {subtitle || `Enter masked ${pinLength}-digit PIN`}
+          </Text>
 
           <Animated.View
             style={[styles.cellRow, { transform: [{ translateX: shakeX }] }]}
@@ -168,7 +179,7 @@ export const PinGateModal: React.FC<PinGateModalProps> = ({
                   inputMode="numeric"
                   maxLength={pinLength}
                   selectTextOnFocus
-                  secureTextEntry={false}
+                  secureTextEntry={true}
                   textContentType="oneTimeCode"
                   autoComplete="one-time-code"
                   selectionColor="#00C4FF"
@@ -199,18 +210,19 @@ export const PinGateModal: React.FC<PinGateModalProps> = ({
             {statusText || ' '}
           </Text>
 
-          {/* Keep Unlocked Quick Standby Toggle */}
-          <View style={styles.standbyRow}>
-            <View style={styles.standbyTextWrap}>
-              <Text style={styles.standbyLabel}>Keep unlocked for quick standby</Text>
-              <Text style={styles.standbySub}>Skip PIN during active shift</Text>
+          {showKeepUnlockedToggle && (
+            <View style={styles.standbyRow}>
+              <View style={styles.standbyTextWrap}>
+                <Text style={styles.standbyLabel}>Keep unlocked for quick standby</Text>
+                <Text style={styles.standbySub}>Skip PIN during active shift</Text>
+              </View>
+              <Switch
+                value={keepUnlocked}
+                onValueChange={setKeepUnlocked}
+                trackColor={{ false: '#374151', true: '#00C4FF' }}
+              />
             </View>
-            <Switch
-              value={keepUnlocked}
-              onValueChange={setKeepUnlocked}
-              trackColor={{ false: '#374151', true: '#00C4FF' }}
-            />
-          </View>
+          )}
 
           <Pressable style={styles.cancelBtn} onPress={onCancel}>
             <Text style={styles.cancelText}>CANCEL</Text>
@@ -249,6 +261,7 @@ const styles = StyleSheet.create({
   hint: {
     color: '#9CA3AF',
     fontSize: 12,
+    textAlign: 'center',
   },
   cellRow: {
     flexDirection: 'row',
@@ -264,7 +277,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.04)',
     color: '#FFFFFF',
     textAlign: 'center',
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },

@@ -211,3 +211,14 @@ describe('Phase 2: DISTF Digital ID, Audit Hash Chain & ePassport BAC', () => {
     expect(bac?.keySeedPreviewHash.length).toBe(16);
   });
 });
+
+describe('Venue Pairing QR & Combined Venue Report', () => {
+  it('encodes and decodes Duty Manager venue pairing QR payloads', () => {
+    const uri = `vetoid://pair?venue=Harbour+Bar&code=NZ-7429&age=20&cap=250`;
+    expect(uri.startsWith('vetoid://pair?')).toBe(true);
+    const parsed = new URL(uri.replace('vetoid://', 'https://vetoid.local/'));
+    expect(parsed.searchParams.get('venue')).toBe('Harbour Bar');
+    expect(parsed.searchParams.get('code')).toBe('NZ-7429');
+    expect(parsed.searchParams.get('age')).toBe('20');
+  });
+});
