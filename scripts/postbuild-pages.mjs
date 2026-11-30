@@ -30,13 +30,18 @@ fs.writeFileSync(
   JSON.stringify({ version: '2.1.0', updatedAt: new Date().toISOString() }, null, 2)
 );
 
-// 3. Preserve/write public Privacy Policy & Support pages required by Google Play & Apple App Store
+// 3. Preserve/write public Privacy Policy, Support, and Documentation Guides
 for (const page of ['privacy.html', 'support.html']) {
   const src = path.resolve(process.cwd(), page);
   const dst = path.join(docsDir, page);
   if (fs.existsSync(src)) {
     fs.copyFileSync(src, dst);
   }
+}
+const guidesSrc = path.resolve(process.cwd(), 'guides');
+const guidesDst = path.join(docsDir, 'guides');
+if (fs.existsSync(guidesSrc)) {
+  fs.cpSync(guidesSrc, guidesDst, { recursive: true });
 }
 
 // 4. Inject full-screen mobile/iOS PWA meta tags into docs/index.html
