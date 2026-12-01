@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { APP_BUILD_VERSION } from '../utils/autoUpdater';
 
 interface InfoModalProps {
   visible: boolean;
@@ -25,7 +26,12 @@ export const InfoModal: React.FC<InfoModalProps> = ({
       <SafeAreaView style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <Text style={styles.title}>HOW TO USE VetoID</Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>HOW TO USE VetoID</Text>
+              <View style={styles.versionBadge}>
+                <Text style={styles.versionBadgeText}>v{APP_BUILD_VERSION}</Text>
+              </View>
+            </View>
             <Pressable onPress={onClose} style={styles.closeBtn}>
               <Text style={styles.closeText}>DONE</Text>
             </Pressable>
@@ -106,6 +112,9 @@ export const InfoModal: React.FC<InfoModalProps> = ({
                 DEVELOPER • codebynikko • DATA SAFETY &amp; EULA
               </Text>
             </Pressable>
+            <Text style={styles.versionFooter}>
+              VetoID™ v{APP_BUILD_VERSION} • codebynikko
+            </Text>
           </ScrollView>
         </View>
       </SafeAreaView>
@@ -147,6 +156,25 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 14,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  versionBadge: {
+    backgroundColor: 'rgba(0,196,255,0.16)',
+    borderWidth: 1,
+    borderColor: '#00C4FF',
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  versionBadgeText: {
+    color: '#00C4FF',
+    fontSize: 12,
+    fontWeight: '900',
+    fontVariant: ['tabular-nums'],
   },
   title: {
     color: '#FFFFFF',
@@ -247,5 +275,13 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '900',
     letterSpacing: 0.6,
+  },
+  versionFooter: {
+    color: '#6B7280',
+    fontSize: 12,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginTop: 4,
+    fontVariant: ['tabular-nums'],
   },
 });
