@@ -16,7 +16,7 @@
 - **App Review Test Instructions:**
   - Tap `TEST / DRILL` to test all 5 synthetic NZ IDs (Valid NZDL, Under-18 Kiwi Access, Expired Passport MRZ, Overseas Driver Licence, NZ DISTF Digital ID) without physical IDs.
   - Tap `MANUAL DOB` to test the smart DOB keypad.
-  - Tap `SHIFT` and enter Staff PIN `3528` to review Shift Roles, End-of-Day CSV Backup, Trespass Register, and Settings.
+  - Tap `SHIFT` and enter the venue Staff PIN (provided privately in App Review notes — never committed publicly) to review Shift Roles, End-of-Day CSV Backup, Trespass Register, and Settings.
 
 ## 2. Google Play Data Safety & Apple App Privacy Declarations
 - **Data Collected:** None (Zero patron PII collected, stored, or shared with third parties).

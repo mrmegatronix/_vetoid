@@ -32,7 +32,7 @@ Once checked in, VetoID opens directly into the true-black (`#000000`) OLED view
 - **Verdict Overlay:** Full-bleed Emerald Green (`PASS 18+`), Crimson Red (`UNDER 18` with days-until-18 countdown), Amber (`EXPIRED`), Violet (`NOT ACCEPTED`), or Deep Crimson (`TRESPASSED`).
 - **Sound & Haptics:** Distinct synthesized audio chimes/alarms paired with zero-look vibration patterns.
 - **Smart DOB Keypad:** Disables impossible dates dynamically (days `01–31`, months `01–12` compatible with day, birth years prefixed strictly to `19..` or `20..`).
-- **Admin Settings (Inside `SHIFT`):** Protected by Duty Manager role or masked **Device Override PIN** (`9999`), providing Venue Setup, Staff Pairing QR, Combined Multi-Staff Venue Reports (CSV + Print), and Trespass Register.
+- **Admin Settings (Inside `SHIFT`):** Protected by Duty Manager role or masked **Device Override PIN** (configured in local `.env` / Admin Settings), providing Venue Setup, Staff Pairing QR, Combined Multi-Staff Venue Reports (CSV + Print), and Trespass Register.
 
 ---
 

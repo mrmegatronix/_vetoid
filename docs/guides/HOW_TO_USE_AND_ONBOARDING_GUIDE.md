@@ -13,11 +13,11 @@
    - Select **Duty Manager** (only the Duty Manager profile can create or edit a venue).
    - Enter the **Venue Name** (e.g., *The Harbour Bar*) and tap **NEW** to generate a **Venue Pairing Code** (e.g., `NZ-7429`).
    - Tap **START SHIFT SCANNER**.
-3. Open **SHIFT** → enter the masked **Staff PIN** (`3528` default from `.env`) → tap **ADMIN SETTINGS & REPORTS**.
+3. Open **SHIFT** → enter the masked **Staff PIN** (configured in your venue's private `.env`) → tap **ADMIN SETTINGS & REPORTS**.
 4. Configure your venue defaults:
    - **Minimum Entry Age:** `R18`, `R20`, or `R25`.
    - **Venue Capacity Limit:** `100`, `150`, `250`, or `500`.
-   - **Device Override PIN:** Set or update the masked Duty Manager override PIN (`9999` default).
+   - **Device Override PIN:** Set or update the masked Duty Manager override PIN (configured in your venue's private `.env`).
 5. Tap **SAVE VENUE & GENERATE QR** to display the **Staff Launch Pairing QR Code**.
 
 ### B. Door, Bar & Wait Staff Shift Check-In (15 Seconds)
