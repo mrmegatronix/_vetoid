@@ -1,20 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import QRCode from 'qrcode';
 
-const docsDir = path.resolve(process.cwd(), 'docs');
-const indexPath = path.join(docsDir, 'index.html');
-const manifestPath = path.join(docsDir, 'manifest.json');
+const cwd = process.cwd();
+const docsDir = path.resolve(cwd, 'docs');
+const webDir = path.join(docsDir, 'web');
+const indexPath = path.join(webDir, 'index.html');
+const manifestPath = path.join(webDir, 'manifest.json');
 const nojekyllPath = path.join(docsDir, '.nojekyll');
 
-// 1. Ensure .nojekyll exists for _expo/ static bundle serving
+// 1. Ensure .nojekyll exists at root of GitHub Pages so /web/_expo/ serves cleanly
 fs.writeFileSync(nojekyllPath, '');
 
-// 2. Write fullscreen PWA manifest so Home Screen install launches without toolbars
+// 2. Write fullscreen PWA manifest for /web/
 const manifest = {
   name: 'VetoID — NZ 18+ ID Scanner',
   short_name: 'VetoID',
-  start_url: '/_vetoid/',
-  scope: '/_vetoid/',
+  start_url: '/_vetoid/web/',
+  scope: '/_vetoid/web/',
   display: 'fullscreen',
   orientation: 'portrait',
   background_color: '#000000',
@@ -24,27 +27,48 @@ const manifest = {
 };
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 
-// 2b. Write version.json for automatic web update check on launch
+// 3. Write version.json for automatic web update checks on launch
 fs.writeFileSync(
-  path.join(docsDir, 'version.json'),
+  path.join(webDir, 'version.json'),
   JSON.stringify({ version: '2.1.0', updatedAt: new Date().toISOString() }, null, 2)
 );
 
-// 3. Preserve/write public Privacy Policy, Support, and Documentation Guides
+// 4. Copy marketing landing site (/, /apk/, /ios/) + icons into docs/
+const siteSrc = path.resolve(cwd, 'site');
+if (fs.existsSync(siteSrc)) {
+  fs.cpSync(siteSrc, docsDir, { recursive: true });
+}
+for (const asset of ['icon.png', 'codebynikko-logo.png']) {
+  const src = path.resolve(cwd, 'assets', asset);
+  if (fs.existsSync(src)) {
+    fs.copyFileSync(src, path.join(docsDir, asset));
+  }
+}
+
+// 5. Generate scannable APK download QR PNG into docs/apk/apk-qr.png
+const apkDir = path.join(docsDir, 'apk');
+fs.mkdirSync(apkDir, { recursive: true });
+await QRCode.toFile(
+  path.join(apkDir, 'apk-qr.png'),
+  'https://github.com/mrmegatronix/_vetoid/releases/latest/download/VetoID-release.apk',
+  { width: 420, margin: 2 }
+);
+
+// 6. Preserve Privacy Policy, Support, and Documentation Guides
 for (const page of ['privacy.html', 'support.html']) {
-  const src = path.resolve(process.cwd(), page);
+  const src = path.resolve(cwd, page);
   const dst = path.join(docsDir, page);
   if (fs.existsSync(src)) {
     fs.copyFileSync(src, dst);
   }
 }
-const guidesSrc = path.resolve(process.cwd(), 'guides');
+const guidesSrc = path.resolve(cwd, 'guides');
 const guidesDst = path.join(docsDir, 'guides');
 if (fs.existsSync(guidesSrc)) {
   fs.cpSync(guidesSrc, guidesDst, { recursive: true });
 }
 
-// 4. Inject full-screen mobile/iOS PWA meta tags into docs/index.html
+// 7. Inject full-screen mobile/iOS PWA meta tags into docs/web/index.html
 if (fs.existsSync(indexPath)) {
   let html = fs.readFileSync(indexPath, 'utf8');
   const pwaMeta = [
@@ -53,7 +77,7 @@ if (fs.existsSync(indexPath)) {
     '<meta name="apple-mobile-web-app-capable" content="yes" />',
     '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
     '<meta name="apple-mobile-web-app-title" content="VetoID" />',
-    '<link rel="manifest" href="/_vetoid/manifest.json" />',
+    '<link rel="manifest" href="/_vetoid/web/manifest.json" />',
   ].join('\n    ');
 
   if (!html.includes('apple-mobile-web-app-capable')) {
@@ -62,4 +86,4 @@ if (fs.existsSync(indexPath)) {
   }
 }
 
-console.log('Post-build PWA fullscreen manifest & meta tags applied.');
+console.log('Post-build landing site, /web/, /apk/, /ios/, and PWA manifest applied.');

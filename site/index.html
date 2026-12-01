@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>VetoID™ by codebynikko — New Zealand 18+ Hospitality ID Scanner</title>
+    <link rel="icon" href="./icon.png" />
+    <style>
+      :root {
+        --bg: #05070b;
+        --card: #0e131c;
+        --border: rgba(255, 255, 255, 0.12);
+        --cyan: #00c4ff;
+        --green: #00ff88;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(circle at top right, #0a1b2e 0%, var(--bg) 52%);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 24px 72px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .brand img {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+      }
+      .brand-name {
+        font-size: 24px;
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+      }
+      .brand-sub {
+        font-size: 12px;
+        color: var(--cyan);
+        font-weight: 800;
+        letter-spacing: 1px;
+        white-space: nowrap;
+      }
+      nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      nav a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.04);
+        white-space: nowrap;
+      }
+      nav a:hover { border-color: var(--cyan); color: var(--cyan); }
+      .hero {
+        padding: 52px 0 36px;
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 32px;
+        align-items: center;
+      }
+      @media (max-width: 860px) {
+        .hero { grid-template-columns: 1fr; padding: 32px 0; }
+      }
+      .pill {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(0, 255, 136, 0.12);
+        border: 1px solid var(--green);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        margin-bottom: 14px;
+      }
+      h1 {
+        font-size: 46px;
+        line-height: 1.1;
+        margin: 0 0 16px;
+        font-weight: 900;
+      }
+      h1 span { color: var(--cyan); }
+      .lead {
+        font-size: 18px;
+        color: #d1d5db;
+        margin: 0 0 26px;
+        max-width: 640px;
+      }
+      .studio-card {
+        background: var(--card);
+        border: 1px solid rgba(0, 196, 255, 0.3);
+        border-radius: 20px;
+        padding: 22px;
+        text-align: center;
+      }
+      .studio-card img {
+        width: 100%;
+        max-width: 340px;
+        border-radius: 12px;
+      }
+      .studio-card p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .section-title {
+        font-size: 14px;
+        font-weight: 900;
+        letter-spacing: 1.2px;
+        color: var(--cyan);
+        margin: 34px 0 14px;
+        text-transform: uppercase;
+      }
+      .platform-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      @media (max-width: 860px) {
+        .platform-grid { grid-template-columns: 1fr; }
+      }
+      .platform-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .platform-card h2 { margin: 0; font-size: 22px; font-weight: 900; }
+      .platform-card p { margin: 0; color: var(--muted); font-size: 14px; }
+      .cta {
+        display: inline-block;
+        text-align: center;
+        text-decoration: none;
+        padding: 13px 18px;
+        border-radius: 12px;
+        font-weight: 900;
+        font-size: 14px;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+      }
+      .cta-primary { background: var(--cyan); color: #000; }
+      .cta-green { background: var(--green); color: #000; }
+      .cta-outline { border: 1px solid var(--cyan); color: var(--cyan); background: rgba(0, 196, 255, 0.1); }
+      .feat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+      @media (max-width: 860px) {
+        .feat-grid { grid-template-columns: 1fr; }
+      }
+      .feat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .feat h3 { margin: 0 0 6px; font-size: 16px; color: #fff; }
+      .feat p { margin: 0; font-size: 13px; color: var(--muted); }
+      .docs-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      @media (max-width: 700px) {
+        .docs-row { grid-template-columns: 1fr; }
+      }
+      .doc-link {
+        display: block;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 18px;
+        color: var(--cyan);
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 14px;
+      }
+      .doc-link:hover { border-color: var(--cyan); }
+      footer {
+        margin-top: 48px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      footer a { color: var(--cyan); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <img src="./icon.png" alt="VetoID Icon" />
+          <div>
+            <div class="brand-name">VetoID™</div>
+            <div class="brand-sub">BY CODEBYNIKKO • AOTEAROA NZ</div>
+          </div>
+        </div>
+        <nav>
+          <a href="./web/">Web Scanner</a>
+          <a href="./apk/">Android APK</a>
+          <a href="./ios/">iOS / iPhone</a>
+          <a href="./web/?patron=1">Patron Privacy</a>
+          <a href="./privacy.html">Privacy Policy</a>
+          <a href="./support.html">Support</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div>
+          <div class="pill">NZ SALE &amp; SUPPLY OF ALCOHOL ACT 2012 • ZERO-PII</div>
+          <h1>Instant <span>18+ ID Verification</span> for NZ Hospitality Venues</h1>
+          <p class="lead">
+            Built in New Zealand by <strong>codebynikko</strong>. Verify NZ Driver Licences,
+            Kiwi Access Cards, Passports (ICAO 9303 MRZ), and accredited NZ Digital IDs in
+            under 2 seconds — 100% on-device with zero patron data retention.
+          </p>
+        </div>
+        <div class="studio-card">
+          <img src="./codebynikko-logo.png" alt="codebynikko Software Studio" />
+          <p>
+            Mobile, Hospitality &amp; Compliance Engineering • Aotearoa New Zealand<br />
+            Package: <code>nz.vetoid.scanner</code> • Release <strong>v2.1.0</strong>
+          </p>
+        </div>
+      </section>
+
+      <div class="section-title">Choose Your Platform</div>
+      <section class="platform-grid">
+        <div class="platform-card">
+          <div>
+            <h2>Android App (APK)</h2>
+            <p>
+              Native CameraX + offline Google ML Kit OCR (&lt;150ms), hardware torch,
+              haptic alarms, FLAG_SECURE privacy lock, and native printer support for A4 practice IDs.
+            </p>
+          </div>
+          <a class="cta cta-green" href="./apk/">GET ANDROID APK →</a>
+        </div>
+
+        <div class="platform-card">
+          <div>
+            <h2>iOS / iPhone</h2>
+            <p>
+              Install full-screen directly on iPhone via Safari Home Screen today, or join
+              Apple App Store / TestFlight distribution when published.
+            </p>
+          </div>
+          <a class="cta cta-outline" href="./ios/">OPEN iOS PORTAL →</a>
+        </div>
+
+        <div class="platform-card">
+          <div>
+            <h2>Live Web Scanner</h2>
+            <p>
+              Instant fullscreen browser preview with live WebRTC camera, on-device
+              Tesseract.js OCR, Smart DOB Keypad, Staff Onboarding, and Venue QR Pairing.
+            </p>
+          </div>
+          <a class="cta cta-primary" href="./web/">LAUNCH WEB APP →</a>
+        </div>
+      </section>
+
+      <div class="section-title">Built for Busy NZ Doors &amp; DLC Audits</div>
+      <section class="feat-grid">
+        <div class="feat">
+          <h3>Zero-PII Privacy Act 2020</h3>
+          <p>RAM-only processing. Zero patron photos, names, or ID numbers saved or uploaded. No facial recognition.</p>
+        </div>
+        <div class="feat">
+          <h3>Duty Manager Venue Pairing</h3>
+          <p>Pair multiple door/bar staff devices via QR code and combine shift totals into unified venue CSV &amp; printed reports.</p>
+        </div>
+        <div class="feat">
+          <h3>CCTV-Sync SHA-256 Audit</h3>
+          <p>Tamper-evident hash-chained NZ timestamps let Duty Managers &amp; Police cross-verify incidents against venue CCTV.</p>
+        </div>
+        <div class="feat">
+          <h3>Trespassed Patron Alerts</h3>
+          <p>Optional local PIN-gated NZ Trespass Act 1980 register with automatic scan-time siren &amp; crimson alarm.</p>
+        </div>
+        <div class="feat">
+          <h3>Smart DOB Keypad &amp; Headcount</h3>
+          <p>Impossible-date-proof manual DOB fallback (IPP 4) plus integrated -1/+1 capacity bar with R18/R20/R25 policies.</p>
+        </div>
+        <div class="feat">
+          <h3>30-Second Staff Training</h3>
+          <p>Built-in 5-card practice drill and 1-tap Printable A4 Test IDs for instant onboarding of casual door staff.</p>
+        </div>
+      </section>
+
+      <div class="section-title">Documentation &amp; Legal</div>
+      <section class="docs-row">
+        <a class="doc-link" href="https://github.com/mrmegatronix/_vetoid/blob/master/guides/HOW_TO_USE_AND_ONBOARDING_GUIDE.md">1. How-to-Use &amp; Staff Onboarding Guide ↗</a>
+        <a class="doc-link" href="https://github.com/mrmegatronix/_vetoid/blob/master/guides/SPEC_INFO_SHEET.md">2. Technical &amp; Product Spec Info Sheet ↗</a>
+        <a class="doc-link" href="https://github.com/mrmegatronix/_vetoid/blob/master/guides/APP_WALKTHROUGH.md">3. Visual App Walkthrough &amp; Screenshots ↗</a>
+        <a class="doc-link" href="https://github.com/mrmegatronix/_vetoid/blob/master/guides/PRIVACY_TERMS_AND_USER_AGREEMENT.md">4. Data Privacy, Terms &amp; EULA ↗</a>
+      </section>
+
+      <footer>
+        <div>© 2026 <strong>codebynikko</strong>. All rights reserved. VetoID™ v2.1.0</div>
+        <div>
+          <a href="./privacy.html">Privacy Policy</a> •
+          <a href="./support.html">Support</a> •
+          <a href="https://github.com/mrmegatronix/_vetoid">GitHub</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

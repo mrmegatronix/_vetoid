@@ -21,8 +21,10 @@ export async function checkAndApplyAutoUpdate(
       if (typeof window === 'undefined' || typeof fetch === 'undefined') {
         return false;
       }
-      const basePath = window.location.pathname.startsWith('/_vetoid')
-        ? '/_vetoid'
+      const basePath = window.location.pathname.startsWith('/_vetoid/web')
+        ? '/_vetoid/web'
+        : window.location.pathname.startsWith('/_vetoid')
+        ? '/_vetoid/web'
         : '';
       const resp = await fetch(`${basePath}/version.json?t=${Date.now()}`, {
         cache: 'no-store',

@@ -48,7 +48,7 @@
       "bundler": "metro"
     },
     "experiments": {
-      "baseUrl": "/_vetoid"
+      "baseUrl": "/_vetoid/web"
     },
     "plugins": [
       [

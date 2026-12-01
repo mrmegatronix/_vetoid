@@ -10,10 +10,9 @@ import {
 } from 'react-native';
 import QRCode from 'qrcode';
 
-export const SHARE_APP_URL = 'https://mrmegatronix.github.io/_vetoid/';
-export const PATRON_INFO_URL = 'https://mrmegatronix.github.io/_vetoid/?patron=1';
-export const ANDROID_APK_URL =
-  'https://github.com/mrmegatronix/_vetoid/releases/latest/download/VetoID-release.apk';
+export const SHARE_APP_URL = 'https://mrmegatronix.github.io/_vetoid/web/';
+export const PATRON_INFO_URL = 'https://mrmegatronix.github.io/_vetoid/web/?patron=1';
+export const ANDROID_APK_URL = 'https://mrmegatronix.github.io/_vetoid/apk/';
 
 interface ShareQrModalProps {
   visible: boolean;

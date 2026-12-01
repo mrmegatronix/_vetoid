@@ -1,8 +1,8 @@
 {
   "name": "VetoID — NZ 18+ ID Scanner",
   "short_name": "VetoID",
-  "start_url": "/_vetoid/",
-  "scope": "/_vetoid/",
+  "start_url": "/_vetoid/web/",
+  "scope": "/_vetoid/web/",
   "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#000000",

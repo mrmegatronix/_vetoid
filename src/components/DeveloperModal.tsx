@@ -17,7 +17,16 @@ interface DeveloperModalProps {
 }
 
 const PRIVACY_URL = 'https://mrmegatronix.github.io/_vetoid/privacy.html';
+const SUPPORT_URL = 'https://mrmegatronix.github.io/_vetoid/support.html';
 const REPO_URL = 'https://github.com/mrmegatronix/_vetoid';
+const DOC_HOWTO_URL =
+  'https://github.com/mrmegatronix/_vetoid/blob/master/guides/HOW_TO_USE_AND_ONBOARDING_GUIDE.md';
+const DOC_SPEC_URL =
+  'https://github.com/mrmegatronix/_vetoid/blob/master/guides/SPEC_INFO_SHEET.md';
+const DOC_WALKTHROUGH_URL =
+  'https://github.com/mrmegatronix/_vetoid/blob/master/guides/APP_WALKTHROUGH.md';
+const DOC_LEGAL_URL =
+  'https://github.com/mrmegatronix/_vetoid/blob/master/guides/PRIVACY_TERMS_AND_USER_AGREEMENT.md';
 
 export const DeveloperModal: React.FC<DeveloperModalProps> = ({
   visible,
@@ -72,6 +81,35 @@ export const DeveloperModal: React.FC<DeveloperModalProps> = ({
               </Text>
             </View>
 
+            {/* Documentation & Legal Guides */}
+            <Text style={styles.sectionLabel}>DOCUMENTATION &amp; LEGAL GUIDES</Text>
+            <View style={styles.card}>
+              <Pressable
+                style={styles.docLinkRow}
+                onPress={() => Linking.openURL(DOC_HOWTO_URL).catch(() => {})}
+              >
+                <Text style={styles.docLinkText}>1. How-to-Use &amp; Staff Onboarding Guide ↗</Text>
+              </Pressable>
+              <Pressable
+                style={styles.docLinkRow}
+                onPress={() => Linking.openURL(DOC_SPEC_URL).catch(() => {})}
+              >
+                <Text style={styles.docLinkText}>2. Technical &amp; Product Spec Info Sheet ↗</Text>
+              </Pressable>
+              <Pressable
+                style={styles.docLinkRow}
+                onPress={() => Linking.openURL(DOC_WALKTHROUGH_URL).catch(() => {})}
+              >
+                <Text style={styles.docLinkText}>3. Visual App Walkthrough &amp; Screenshots ↗</Text>
+              </Pressable>
+              <Pressable
+                style={styles.docLinkRow}
+                onPress={() => Linking.openURL(DOC_LEGAL_URL).catch(() => {})}
+              >
+                <Text style={styles.docLinkText}>4. Full Privacy Policy, Terms &amp; EULA ↗</Text>
+              </Pressable>
+            </View>
+
             {/* External Links */}
             <View style={styles.linkRow}>
               <Pressable
@@ -82,9 +120,15 @@ export const DeveloperModal: React.FC<DeveloperModalProps> = ({
               </Pressable>
               <Pressable
                 style={styles.linkBtnSecondary}
+                onPress={() => Linking.openURL(SUPPORT_URL).catch(() => {})}
+              >
+                <Text style={styles.linkBtnSecText}>SUPPORT</Text>
+              </Pressable>
+              <Pressable
+                style={styles.linkBtnSecondary}
                 onPress={() => Linking.openURL(REPO_URL).catch(() => {})}
               >
-                <Text style={styles.linkBtnSecText}>SUPPORT / GITHUB</Text>
+                <Text style={styles.linkBtnSecText}>GITHUB</Text>
               </Pressable>
             </View>
           </ScrollView>
@@ -179,6 +223,16 @@ const styles = StyleSheet.create({
   },
   bold: {
     color: '#FFFFFF',
+    fontWeight: '800',
+  },
+  docLinkRow: {
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.08)',
+  },
+  docLinkText: {
+    color: '#00C4FF',
+    fontSize: 14,
     fontWeight: '800',
   },
   linkRow: {
