@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -8,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { BarcodeScanningResult, CameraView, useCameraPermissions } from 'expo-camera';
 import QRCode from 'qrcode';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -50,6 +52,8 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
   onImportStaffShift,
   onClose,
 }) => {
+  const [permission, requestPermission] = useCameraPermissions();
+  const [scanningStaffQr, setScanningStaffQr] = useState(false);
   const [venueNameInput, setVenueNameInput] = useState(
     settings.venueName || tally.venueName || ''
   );
@@ -121,18 +125,27 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
     setTimeout(() => setStatusBanner(''), 3000);
   };
 
-  const handleImportStaffSync = async () => {
-    const parsed = parseStaffShiftSyncPayload(importJson);
+  const handleImportStaffSync = async (rawPayload: string = importJson) => {
+    const parsed = parseStaffShiftSyncPayload(rawPayload);
     if (!parsed) {
       setStatusBanner('Invalid staff shift sync payload.');
       return;
     }
     await onImportStaffShift(parsed);
     setImportJson('');
+    setScanningStaffQr(false);
     setStatusBanner(
       `Combined shift from ${parsed.staffName} (${parsed.totalScanned} scans).`
     );
     setTimeout(() => setStatusBanner(''), 3500);
+  };
+
+  const handleStaffShiftQrScanned = (scan: BarcodeScanningResult) => {
+    if (!scan.data || !scanningStaffQr) return;
+    if (scan.data.includes('vetoid_shift_sync_v1')) {
+      setScanningStaffQr(false);
+      handleImportStaffSync(scan.data);
+    }
   };
 
   const qrPx = 196;
@@ -328,18 +341,55 @@ export const AdminSettingsModal: React.FC<AdminSettingsModalProps> = ({
                 </Pressable>
               </View>
 
-              {/* Combine Staff Shift Sync Payload */}
+              {/* Combine Staff Shift Sync via Live QR Scanner or JSON */}
               <Text style={styles.helper}>
-                Combine another staff device&apos;s End-of-Shift Sync JSON:
+                Scan a staff device&apos;s End-of-Shift Sync QR (or paste Sync JSON) to combine into this master venue report:
               </Text>
+              {scanningStaffQr && Platform.OS !== 'web' ? (
+                <View style={styles.qrScannerBox}>
+                  {permission?.granted ? (
+                    <CameraView
+                      style={StyleSheet.absoluteFill}
+                      facing="back"
+                      barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+                      onBarcodeScanned={handleStaffShiftQrScanned}
+                    />
+                  ) : (
+                    <Pressable style={styles.primaryBtn} onPress={requestPermission}>
+                      <Text style={styles.primaryText}>ALLOW CAMERA FOR SHIFT QR</Text>
+                    </Pressable>
+                  )}
+                  <Pressable
+                    style={styles.cancelScanBtn}
+                    onPress={() => setScanningStaffQr(false)}
+                  >
+                    <Text style={styles.cancelScanText}>CANCEL QR SCAN</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                Platform.OS !== 'web' && (
+                  <Pressable
+                    style={styles.scanStaffQrBtn}
+                    onPress={() => {
+                      if (!permission?.granted) requestPermission();
+                      setScanningStaffQr(true);
+                    }}
+                  >
+                    <Text style={styles.scanStaffQrText}>SCAN STAFF SHIFT SYNC QR</Text>
+                  </Pressable>
+                )
+              )}
               <TextInput
                 style={styles.input}
-                placeholder='Paste staff shift sync JSON...'
+                placeholder='Or paste staff shift sync JSON...'
                 placeholderTextColor="#6B7280"
                 value={importJson}
                 onChangeText={setImportJson}
               />
-              <Pressable style={styles.secondaryBtn} onPress={handleImportStaffSync}>
+              <Pressable
+                style={styles.secondaryBtn}
+                onPress={() => handleImportStaffSync(importJson)}
+              >
                 <Text style={styles.secondaryText}>COMBINE STAFF SHIFT DATA</Text>
               </Pressable>
             </View>
@@ -543,5 +593,38 @@ const styles = StyleSheet.create({
   breakdownRow: {
     color: '#D1D5DB',
     fontSize: 13,
+  },
+  scanStaffQrBtn: {
+    backgroundColor: 'rgba(0,255,136,0.16)',
+    borderWidth: 1,
+    borderColor: '#00FF88',
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  scanStaffQrText: {
+    color: '#00FF88',
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 0.6,
+  },
+  qrScannerBox: {
+    height: 220,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#000000',
+    justifyContent: 'flex-end',
+    padding: 12,
+  },
+  cancelScanBtn: {
+    backgroundColor: 'rgba(0,0,0,0.78)',
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  cancelScanText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
   },
 });

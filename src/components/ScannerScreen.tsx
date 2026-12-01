@@ -504,6 +504,14 @@ export const ScannerScreen: React.FC = () => {
             <Text style={styles.infoBtnText}>INFO</Text>
           </Pressable>
           <Pressable
+            style={styles.infoBtn}
+            onPress={() => setDeveloperModalOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="About VetoID and codebynikko"
+          >
+            <Text style={styles.infoBtnText}>ABOUT</Text>
+          </Pressable>
+          <Pressable
             style={styles.qrBtn}
             onPress={() => {
               setQrMode('patron');
@@ -761,6 +769,10 @@ export const ScannerScreen: React.FC = () => {
         onOpenStaffSwitch={() => {
           setShiftModalOpen(false);
           setOnboardingOpen(true);
+        }}
+        onOpenAbout={() => {
+          setShiftModalOpen(false);
+          setDeveloperModalOpen(true);
         }}
         onPrintTestIds={() => {
           printTestIdsSheet().catch(() => {});

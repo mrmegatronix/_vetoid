@@ -8,64 +8,41 @@
     <link rel="icon" href="./icon.png" />
     <style>
       :root {
-        --bg: #05070b;
-        --card: #0e131c;
+        --bg: #04060a;
+        --card: rgba(14, 20, 30, 0.88);
         --border: rgba(255, 255, 255, 0.12);
         --cyan: #00c4ff;
         --green: #00ff88;
+        --pink: #ff2e88;
         --text: #f3f4f6;
         --muted: #9ca3af;
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        background: radial-gradient(circle at top right, #0a1b2e 0%, var(--bg) 52%);
+        background:
+          radial-gradient(circle at 12% 10%, rgba(0, 196, 255, 0.18), transparent 40%),
+          radial-gradient(circle at 88% 18%, rgba(0, 255, 136, 0.14), transparent 36%),
+          var(--bg);
         color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         line-height: 1.55;
       }
-      .wrap {
-        max-width: 1180px;
-        margin: 0 auto;
-        padding: 28px 24px 72px;
-      }
+      .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 24px 72px; }
       header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 16px;
-        padding-bottom: 24px;
+        padding-bottom: 20px;
         border-bottom: 1px solid var(--border);
         flex-wrap: wrap;
       }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-      }
-      .brand img {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-      }
-      .brand-name {
-        font-size: 24px;
-        font-weight: 900;
-        letter-spacing: 0.4px;
-        white-space: nowrap;
-      }
-      .brand-sub {
-        font-size: 12px;
-        color: var(--cyan);
-        font-weight: 800;
-        letter-spacing: 1px;
-        white-space: nowrap;
-      }
-      nav {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
+      .brand { display: flex; align-items: center; gap: 14px; }
+      .brand img { width: 50px; height: 50px; border-radius: 13px; box-shadow: 0 0 24px rgba(0,196,255,0.35); }
+      .brand-name { font-size: 26px; font-weight: 900; letter-spacing: 0.4px; white-space: nowrap; }
+      .brand-sub { font-size: 12px; color: var(--cyan); font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+      nav { display: flex; gap: 10px; flex-wrap: wrap; }
       nav a {
         color: var(--text);
         text-decoration: none;
@@ -76,76 +53,101 @@
         border: 1px solid var(--border);
         background: rgba(255, 255, 255, 0.04);
         white-space: nowrap;
+        transition: border-color 0.2s, color 0.2s;
       }
       nav a:hover { border-color: var(--cyan); color: var(--cyan); }
       .hero {
-        padding: 52px 0 36px;
+        padding: 44px 0 32px;
         display: grid;
-        grid-template-columns: 1.25fr 0.75fr;
-        gap: 32px;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 36px;
         align-items: center;
       }
-      @media (max-width: 860px) {
-        .hero { grid-template-columns: 1fr; padding: 32px 0; }
-      }
+      @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
       .pill {
         display: inline-block;
-        padding: 6px 14px;
+        padding: 7px 14px;
         border-radius: 999px;
         background: rgba(0, 255, 136, 0.12);
         border: 1px solid var(--green);
         color: var(--green);
         font-size: 12px;
         font-weight: 900;
-        letter-spacing: 0.8px;
-        margin-bottom: 14px;
+        letter-spacing: 0.9px;
+        margin-bottom: 16px;
       }
-      h1 {
-        font-size: 46px;
-        line-height: 1.1;
-        margin: 0 0 16px;
-        font-weight: 900;
+      h1 { font-size: 50px; line-height: 1.08; margin: 0 0 16px; font-weight: 900; letter-spacing: -0.5px; }
+      h1 span {
+        background: linear-gradient(90deg, var(--cyan), var(--green));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
-      h1 span { color: var(--cyan); }
-      .lead {
-        font-size: 18px;
-        color: #d1d5db;
-        margin: 0 0 26px;
-        max-width: 640px;
-      }
-      .studio-card {
-        background: var(--card);
-        border: 1px solid rgba(0, 196, 255, 0.3);
-        border-radius: 20px;
-        padding: 22px;
+      .lead { font-size: 18px; color: #d1d5db; margin: 0 0 24px; max-width: 600px; }
+      .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+      .cta {
+        display: inline-block;
         text-align: center;
-      }
-      .studio-card img {
-        width: 100%;
-        max-width: 340px;
+        text-decoration: none;
+        padding: 14px 20px;
         border-radius: 12px;
+        font-weight: 900;
+        font-size: 14px;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
       }
-      .studio-card p {
-        margin: 12px 0 0;
-        color: var(--muted);
-        font-size: 13px;
+      .cta-green { background: var(--green); color: #000; box-shadow: 0 0 28px rgba(0,255,136,0.28); }
+      .cta-primary { background: var(--cyan); color: #000; box-shadow: 0 0 28px rgba(0,196,255,0.28); }
+      .cta-outline { border: 1px solid var(--cyan); color: var(--cyan); background: rgba(0, 196, 255, 0.1); }
+      .stats-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+      .stat-val { font-size: 22px; font-weight: 900; color: var(--cyan); }
+      .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+      .phone-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .phone-bezel {
+        width: 300px;
+        padding: 12px;
+        border-radius: 38px;
+        background: linear-gradient(145deg, #1e293b, #090d14);
+        border: 2px solid rgba(0, 196, 255, 0.45);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(0, 196, 255, 0.2);
+      }
+      .phone-bezel video {
+        width: 100%;
+        display: block;
+        border-radius: 26px;
+        background: #000;
+      }
+      .video-caption {
+        font-size: 12px;
+        color: var(--green);
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
       }
       .section-title {
         font-size: 14px;
         font-weight: 900;
-        letter-spacing: 1.2px;
+        letter-spacing: 1.4px;
         color: var(--cyan);
-        margin: 34px 0 14px;
+        margin: 40px 0 14px;
         text-transform: uppercase;
       }
-      .platform-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 18px;
-      }
-      @media (max-width: 860px) {
-        .platform-grid { grid-template-columns: 1fr; }
-      }
+      .platform-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      @media (max-width: 860px) { .platform-grid { grid-template-columns: 1fr; } }
       .platform-card {
         background: var(--card);
         border: 1px solid var(--border);
@@ -154,32 +156,12 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 14px;
+        gap: 16px;
       }
       .platform-card h2 { margin: 0; font-size: 22px; font-weight: 900; }
       .platform-card p { margin: 0; color: var(--muted); font-size: 14px; }
-      .cta {
-        display: inline-block;
-        text-align: center;
-        text-decoration: none;
-        padding: 13px 18px;
-        border-radius: 12px;
-        font-weight: 900;
-        font-size: 14px;
-        letter-spacing: 0.6px;
-        white-space: nowrap;
-      }
-      .cta-primary { background: var(--cyan); color: #000; }
-      .cta-green { background: var(--green); color: #000; }
-      .cta-outline { border: 1px solid var(--cyan); color: var(--cyan); background: rgba(0, 196, 255, 0.1); }
-      .feat-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-      }
-      @media (max-width: 860px) {
-        .feat-grid { grid-template-columns: 1fr; }
-      }
+      .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 860px) { .feat-grid { grid-template-columns: 1fr; } }
       .feat {
         background: var(--card);
         border: 1px solid var(--border);
@@ -188,14 +170,21 @@
       }
       .feat h3 { margin: 0 0 6px; font-size: 16px; color: #fff; }
       .feat p { margin: 0; font-size: 13px; color: var(--muted); }
-      .docs-row {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
+      .studio-banner {
+        margin-top: 32px;
+        background: linear-gradient(135deg, rgba(0, 196, 255, 0.12), rgba(0, 255, 136, 0.08));
+        border: 1px solid rgba(0, 196, 255, 0.35);
+        border-radius: 20px;
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
       }
-      @media (max-width: 700px) {
-        .docs-row { grid-template-columns: 1fr; }
-      }
+      .studio-banner img { max-width: 300px; width: 100%; border-radius: 12px; }
+      .docs-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      @media (max-width: 700px) { .docs-row { grid-template-columns: 1fr; } }
       .doc-link {
         display: block;
         background: var(--card);
@@ -237,27 +226,48 @@
           <a href="./apk/">Android APK</a>
           <a href="./ios/">iOS / iPhone</a>
           <a href="./web/?patron=1">Patron Privacy</a>
-          <a href="./privacy.html">Privacy Policy</a>
+          <a href="./privacy.html">Privacy</a>
           <a href="./support.html">Support</a>
         </nav>
       </header>
 
       <section class="hero">
         <div>
-          <div class="pill">NZ SALE &amp; SUPPLY OF ALCOHOL ACT 2012 • ZERO-PII</div>
-          <h1>Instant <span>18+ ID Verification</span> for NZ Hospitality Venues</h1>
+          <div class="pill">NZ SSAA 2012 + 2026 DISTF READY • 100% ZERO-PII</div>
+          <h1>Sub-Second <span>18+ ID Scanning</span> Built for NZ Doors</h1>
           <p class="lead">
-            Built in New Zealand by <strong>codebynikko</strong>. Verify NZ Driver Licences,
-            Kiwi Access Cards, Passports (ICAO 9303 MRZ), and accredited NZ Digital IDs in
-            under 2 seconds — 100% on-device with zero patron data retention.
+            Verify New Zealand Driver Licences, Kiwi Access Cards, Passports (ICAO 9303 MRZ),
+            and accredited NZ Digital IDs in dark, busy venues — 100% on-device with zero
+            patron data retention and instant end-of-shift QR merging to your Duty Manager's master device.
           </p>
+          <div class="hero-ctas">
+            <a class="cta cta-green" href="./apk/">GET ANDROID APK</a>
+            <a class="cta cta-primary" href="./web/">LAUNCH WEB SCANNER</a>
+            <a class="cta cta-outline" href="./ios/">iOS / iPHONE</a>
+          </div>
+          <div class="stats-strip">
+            <div class="stat">
+              <div class="stat-val">&lt;150ms</div>
+              <div class="stat-lbl">Offline ML Kit OCR</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val">0 Bytes</div>
+              <div class="stat-lbl">Patron PII Saved</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val">SHA-256</div>
+              <div class="stat-lbl">CCTV Audit Chain</div>
+            </div>
+          </div>
         </div>
-        <div class="studio-card">
-          <img src="./codebynikko-logo.png" alt="codebynikko Software Studio" />
-          <p>
-            Mobile, Hospitality &amp; Compliance Engineering • Aotearoa New Zealand<br />
-            Package: <code>nz.vetoid.scanner</code> • Release <strong>v2.1.0</strong>
-          </p>
+
+        <div class="phone-stage">
+          <div class="phone-bezel">
+            <video autoplay loop muted playsinline controls poster="./icon.png">
+              <source src="./demo-scan.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="video-caption">LIVE SCAN LOOP • PASS / UNDER 18 / EXPIRED</div>
         </div>
       </section>
 
@@ -267,8 +277,8 @@
           <div>
             <h2>Android App (APK)</h2>
             <p>
-              Native CameraX + offline Google ML Kit OCR (&lt;150ms), hardware torch,
-              haptic alarms, FLAG_SECURE privacy lock, and native printer support for A4 practice IDs.
+              Native CameraX + offline Google ML Kit OCR, hardware torch, haptic alarms,
+              FLAG_SECURE lock, native printing for A4 practice IDs, and Master Shift QR scanning.
             </p>
           </div>
           <a class="cta cta-green" href="./apk/">GET ANDROID APK →</a>
@@ -278,8 +288,8 @@
           <div>
             <h2>iOS / iPhone</h2>
             <p>
-              Install full-screen directly on iPhone via Safari Home Screen today, or join
-              Apple App Store / TestFlight distribution when published.
+              Install full-screen on iPhone via Safari Home Screen today, or join Apple App Store
+              &amp; TestFlight distribution when signed.
             </p>
           </div>
           <a class="cta cta-outline" href="./ios/">OPEN iOS PORTAL →</a>
@@ -289,39 +299,50 @@
           <div>
             <h2>Live Web Scanner</h2>
             <p>
-              Instant fullscreen browser preview with live WebRTC camera, on-device
-              Tesseract.js OCR, Smart DOB Keypad, Staff Onboarding, and Venue QR Pairing.
+              Fullscreen browser app with WebRTC camera, on-device Tesseract.js OCR, Smart DOB
+              Keypad, Staff Onboarding, Venue QR Pairing, and automatic updates.
             </p>
           </div>
           <a class="cta cta-primary" href="./web/">LAUNCH WEB APP →</a>
         </div>
       </section>
 
-      <div class="section-title">Built for Busy NZ Doors &amp; DLC Audits</div>
+      <div class="section-title">Built for NZ Licensed Venues &amp; DLC Inspections</div>
       <section class="feat-grid">
         <div class="feat">
+          <h3>End-of-Shift Master QR Combine</h3>
+          <p>Each door/bar staff phone generates a Shift Sync QR; the Duty Manager scans it to combine all venue shift totals into one CSV &amp; printed report.</p>
+        </div>
+        <div class="feat">
           <h3>Zero-PII Privacy Act 2020</h3>
-          <p>RAM-only processing. Zero patron photos, names, or ID numbers saved or uploaded. No facial recognition.</p>
-        </div>
-        <div class="feat">
-          <h3>Duty Manager Venue Pairing</h3>
-          <p>Pair multiple door/bar staff devices via QR code and combine shift totals into unified venue CSV &amp; printed reports.</p>
-        </div>
-        <div class="feat">
-          <h3>CCTV-Sync SHA-256 Audit</h3>
-          <p>Tamper-evident hash-chained NZ timestamps let Duty Managers &amp; Police cross-verify incidents against venue CCTV.</p>
+          <p>RAM-only processing with zero patron photos, names, or ID numbers saved. No facial recognition — human visual likeness match only.</p>
         </div>
         <div class="feat">
           <h3>Trespassed Patron Alerts</h3>
-          <p>Optional local PIN-gated NZ Trespass Act 1980 register with automatic scan-time siren &amp; crimson alarm.</p>
+          <p>Local PIN-gated NZ Trespass Act 1980 register triggers an instant full-screen siren &amp; crimson alarm if a banned patron scans in.</p>
+        </div>
+        <div class="feat">
+          <h3>Duty Manager Admin &amp; Override PIN</h3>
+          <p>Only Duty Managers can configure venues &amp; pairing codes, with a masked Device Override PIN to unlock any staff device.</p>
         </div>
         <div class="feat">
           <h3>Smart DOB Keypad &amp; Headcount</h3>
-          <p>Impossible-date-proof manual DOB fallback (IPP 4) plus integrated -1/+1 capacity bar with R18/R20/R25 policies.</p>
+          <p>Impossible-date-proof manual fallback (IPP 4) plus integrated -1 OUT / +1 IN venue capacity bar with R18/R20/R25 policies.</p>
         </div>
         <div class="feat">
-          <h3>30-Second Staff Training</h3>
-          <p>Built-in 5-card practice drill and 1-tap Printable A4 Test IDs for instant onboarding of casual door staff.</p>
+          <h3>30-Second Staff Drill &amp; Print IDs</h3>
+          <p>Built-in 5-card practice drill and 1-tap Printable A4 Test IDs for rapid onboarding of casual door &amp; bar staff.</p>
+        </div>
+      </section>
+
+      <section class="studio-banner">
+        <img src="./codebynikko-logo.png" alt="codebynikko Software Studio" />
+        <div style="flex:1;min-width:240px;">
+          <h3 style="margin:0 0 6px;font-size:20px;">Engineered by codebynikko</h3>
+          <p style="margin:0;color:#d1d5db;font-size:14px;">
+            Aotearoa New Zealand mobile &amp; hospitality systems engineering.
+            VetoID™ <strong>v2.2.0</strong> • Package <code>nz.vetoid.scanner</code>
+          </p>
         </div>
       </section>
 
@@ -334,7 +355,7 @@
       </section>
 
       <footer>
-        <div>© 2026 <strong>codebynikko</strong>. All rights reserved. VetoID™ v2.1.0</div>
+        <div>© 2026 <strong>codebynikko</strong>. All rights reserved. VetoID™ v2.2.0</div>
         <div>
           <a href="./privacy.html">Privacy Policy</a> •
           <a href="./support.html">Support</a> •

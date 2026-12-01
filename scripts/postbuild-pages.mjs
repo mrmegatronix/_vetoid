@@ -30,7 +30,7 @@ fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 // 3. Write version.json for automatic web update checks on launch
 fs.writeFileSync(
   path.join(webDir, 'version.json'),
-  JSON.stringify({ version: '2.1.0', updatedAt: new Date().toISOString() }, null, 2)
+  JSON.stringify({ version: '2.2.0', updatedAt: new Date().toISOString() }, null, 2)
 );
 
 // 4. Copy marketing landing site (/, /apk/, /ios/) + icons into docs/

@@ -37,7 +37,7 @@ export const DeveloperModal: React.FC<DeveloperModalProps> = ({
       <SafeAreaView style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <Text style={styles.title}>DEVELOPER &amp; LEGAL</Text>
+            <Text style={styles.title}>ABOUT VetoID • codebynikko</Text>
             <Pressable onPress={onClose} style={styles.closeBtn}>
               <Text style={styles.closeText}>DONE</Text>
             </Pressable>
@@ -52,7 +52,7 @@ export const DeveloperModal: React.FC<DeveloperModalProps> = ({
                 resizeMode="contain"
               />
               <Text style={styles.tagline}>
-                VetoID™ v2.0.1 • Built in Aotearoa New Zealand
+                VetoID™ v2.2.0 • Built in Aotearoa New Zealand
               </Text>
               <Text style={styles.copyright}>
                 © 2026 codebynikko. All rights reserved.

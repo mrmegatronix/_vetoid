@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   Platform,
@@ -10,6 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import QRCode from 'qrcode';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { verifyAuditHashChain } from '../domain/auditHashChain';
 import { getEPassportNfcStatus } from '../domain/epassportNfc';
@@ -37,6 +38,7 @@ interface ShiftSummaryModalProps {
   onOpenTrespassRegister: () => void;
   onOpenAdminSettings: () => void;
   onOpenStaffSwitch: () => void;
+  onOpenAbout: () => void;
   onPrintTestIds: () => void;
   onEnterStandby: () => void;
   onLockNow: () => void;
@@ -109,15 +111,33 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
   onOpenTrespassRegister,
   onOpenAdminSettings,
   onOpenStaffSwitch,
+  onOpenAbout,
   onPrintTestIds,
   onEnterStandby,
   onLockNow,
   onClose,
 }) => {
   const [showSignage, setShowSignage] = useState(false);
+  const [showSyncQr, setShowSyncQr] = useState(false);
   const [backupNotice, setBackupNotice] = useState('');
   const chainStatus = verifyAuditHashChain(tally.events);
   const nfcStatus = getEPassportNfcStatus(Platform.OS);
+
+  const shiftSyncQrMatrix = useMemo(() => {
+    if (!showSyncQr) return null;
+    const payload = buildStaffShiftSyncPayload(tally);
+    const qr = QRCode.create(payload, { errorCorrectionLevel: 'L' });
+    const size = qr.modules.size;
+    const rows: boolean[][] = [];
+    for (let r = 0; r < size; r++) {
+      const row: boolean[] = [];
+      for (let c = 0; c < size; c++) {
+        row.push(qr.modules.get(r, c) === 1);
+      }
+      rows.push(row);
+    }
+    return { size, rows };
+  }, [showSyncQr, tally]);
 
   const handleEndOfDayBackup = async () => {
     const record = await onEndShiftAndBackup();
@@ -253,11 +273,56 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
                 </Text>
               </Pressable>
             </View>
-            <Pressable style={styles.standbyBtn} onPress={handleShareShiftSync}>
-              <Text style={styles.standbyBtnText} numberOfLines={1}>
-                SYNC SHIFT DATA TO DUTY MANAGER
-              </Text>
-            </Pressable>
+            <View style={styles.standbyActionsRow}>
+              <Pressable
+                style={styles.standbyBtn}
+                onPress={() => setShowSyncQr((s) => !s)}
+              >
+                <Text style={styles.standbyBtnText} numberOfLines={1}>
+                  {showSyncQr ? 'HIDE SHIFT SYNC QR' : 'SHOW SHIFT SYNC QR'}
+                </Text>
+              </Pressable>
+              <Pressable style={styles.lockBtn} onPress={handleShareShiftSync}>
+                <Text style={styles.lockBtnText} numberOfLines={1}>
+                  COPY SYNC JSON
+                </Text>
+              </Pressable>
+            </View>
+
+            {showSyncQr && shiftSyncQrMatrix && (
+              <View style={styles.syncQrCard}>
+                <Text style={styles.syncQrTitle}>
+                  END-OF-SHIFT SYNC QR ({tally.staffName || tally.staffRole})
+                </Text>
+                <View style={styles.syncQrFrame}>
+                  <View style={{ width: 210, height: 210 }}>
+                    {shiftSyncQrMatrix.rows.map((row, rIdx) => (
+                      <View
+                        key={rIdx}
+                        style={{
+                          flexDirection: 'row',
+                          height: 210 / shiftSyncQrMatrix.size,
+                        }}
+                      >
+                        {row.map((dark, cIdx) => (
+                          <View
+                            key={cIdx}
+                            style={{
+                              width: 210 / shiftSyncQrMatrix.size,
+                              height: 210 / shiftSyncQrMatrix.size,
+                              backgroundColor: dark ? '#000000' : '#FFFFFF',
+                            }}
+                          />
+                        ))}
+                      </View>
+                    ))}
+                  </View>
+                </View>
+                <Text style={styles.settingSub}>
+                  Have the Duty Manager scan this QR in Admin Settings → Scan Staff Shift QR to combine shift totals.
+                </Text>
+              </View>
+            )}
             {backupNotice ? <Text style={styles.backupNotice}>{backupNotice}</Text> : null}
 
             {/* Recent Anonymous CCTV Timestamp Log */}
@@ -509,6 +574,12 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
                 </Text>
               </View>
             )}
+            <Text style={styles.sectionLabel}>ABOUT DEVELOPER &amp; LEGAL</Text>
+            <Pressable style={styles.signageToggle} onPress={onOpenAbout}>
+              <Text style={styles.signageToggleText}>
+                ABOUT VetoID • codebynikko • TERMS &amp; PRIVACY
+              </Text>
+            </Pressable>
           </ScrollView>
         </View>
       </SafeAreaView>
@@ -690,6 +761,26 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     textAlign: 'center',
+  },
+  syncQrCard: {
+    backgroundColor: '#131820',
+    borderRadius: 14,
+    padding: 16,
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(0,196,255,0.4)',
+  },
+  syncQrTitle: {
+    color: '#00FF88',
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 0.6,
+  },
+  syncQrFrame: {
+    backgroundColor: '#FFFFFF',
+    padding: 12,
+    borderRadius: 14,
   },
   logCard: {
     backgroundColor: '#131820',
