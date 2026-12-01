@@ -261,6 +261,15 @@ export async function exportCombinedVenueReportCsv(
   await Share.share({ title: filename, message: csv });
 }
 
+function escapeHtml(raw: string): string {
+  return String(raw)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 export async function printCombinedVenueReport(
   report: CombinedVenueReport
 ): Promise<void> {
@@ -268,8 +277,8 @@ export async function printCombinedVenueReport(
     .map(
       (r) => `
       <tr>
-        <td>${r.staffName}</td>
-        <td>${r.staffRole}</td>
+        <td>${escapeHtml(r.staffName)}</td>
+        <td>${escapeHtml(r.staffRole)}</td>
         <td>${r.totalScanned}</td>
         <td>${r.pass18Plus}</td>
         <td>${r.under18}</td>
@@ -284,7 +293,7 @@ export async function printCombinedVenueReport(
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>VetoID Venue Report — ${report.venueName}</title>
+    <title>VetoID Venue Report — ${escapeHtml(report.venueName)}</title>
     <style>
       body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #111; padding: 20px; }
       h1 { margin: 0 0 4px; font-size: 22px; }
@@ -299,8 +308,8 @@ export async function printCombinedVenueReport(
     </style>
   </head>
   <body>
-    <h1>VetoID Combined Venue Report — ${report.venueName}</h1>
-    <div class="meta">Pairing Code: <strong>${report.pairingCode}</strong> • Generated (NZ): ${report.generatedAtNz} • Audit Chain: ${report.allChainsIntact ? 'VERIFIED INTACT' : 'CHECK'}</div>
+    <h1>VetoID Combined Venue Report — ${escapeHtml(report.venueName)}</h1>
+    <div class="meta">Pairing Code: <strong>${escapeHtml(report.pairingCode)}</strong> • Generated (NZ): ${escapeHtml(report.generatedAtNz)} • Audit Chain: ${report.allChainsIntact ? 'VERIFIED INTACT' : 'CHECK'}</div>
     <div class="grid">
       <div class="box"><div class="val">${report.totals.totalScanned}</div><div class="lbl">TOTAL SCANS</div></div>
       <div class="box"><div class="val">${report.totals.pass18Plus}</div><div class="lbl">PASS</div></div>
